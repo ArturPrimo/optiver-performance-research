@@ -1,0 +1,22 @@
+#store and log incoming fields
+if fieldname() != "idle":
+    put(fieldname(), fieldvalue())
+
+    log(
+        "clock:", clock(),
+        "| seq:", get("seq"),
+        "| offset:", fieldoffset(),
+        "| field:", fieldname(),
+        "| value:", fieldvalue()
+    )
+
+#store theos
+if fieldname() == "symbol":
+    log(
+        "clock:", clock(),
+        "| seq:", get("seq"),
+        "| theo:", theo(get("symbol"))
+    )
+
+
+idle

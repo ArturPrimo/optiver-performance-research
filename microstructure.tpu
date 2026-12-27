@@ -1,0 +1,69 @@
+if clock() == 0:
+    log("seq,clock,symbol,bid_price,bid_qty,ask_price,ask_qty,theo,spread,midprice,mispricing,relative_mispricing,imbalance,buy_unit_edge,sell_unit_edge,buy_edge,sell_edge,best_edge,potential_pnl,interarrival")
+
+
+if fieldname() != "idle":
+    put(fieldname(), fieldvalue())
+
+#completed quotes
+if fieldname() == "symbol":
+
+    put("theo", theo(get("symbol")))
+
+    #microstructure
+    put("spread", get("ask_price") - get("bid_price"))
+
+    put("midprice", (get("bid_price") + get("ask_price")) / 2)
+
+    put("mispricing", get("theo") - get("midprice"))
+
+    put("relative_mispricing", get("mispricing") / get("theo"))
+
+    put("imbalance", 0)
+    if get("bid_qty") + get("ask_qty") > 0:
+        put("imbalance", (get("bid_qty") - get("ask_qty")) / (get("bid_qty") + get("ask_qty")))
+
+    #edge per contract
+    put("buy_unit_edge", get("theo") - get("ask_price"))
+    put("sell_unit_edge", get("bid_price") - get("theo"))
+
+    #total edge
+    put("buy_edge", get("buy_unit_edge") * get("ask_qty"))
+    put("sell_edge", get("sell_unit_edge") * get("bid_qty"))
+
+    put("best_edge", max(get("buy_edge"), get("sell_edge")))
+    put("potential_pnl", get("best_edge") - 25)
+
+    #time since previous completed quote
+    put("interarrival", -1)
+
+    if get("previous_clock", -1) >= 0:
+        put("interarrival", clock() - get("previous_clock"))
+
+    put("previous_clock", clock())
+
+    # Export data
+    log(str(
+        get("seq"), ",",
+        clock(), ",",
+        get("symbol"), ",",
+        get("bid_price"), ",",
+        get("bid_qty"), ",",
+        get("ask_price"), ",",
+        get("ask_qty"), ",",
+        get("theo"), ",",
+        get("spread"), ",",
+        get("midprice"), ",",
+        get("mispricing"), ",",
+        get("relative_mispricing"), ",",
+        get("imbalance"), ",",
+        get("buy_unit_edge"), ",",
+        get("sell_unit_edge"), ",",
+        get("buy_edge"), ",",
+        get("sell_edge"), ",",
+        get("best_edge"), ",",
+        get("potential_pnl"), ",",
+        get("interarrival")
+    ))
+
+idle

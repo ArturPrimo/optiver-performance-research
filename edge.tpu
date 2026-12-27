@@ -1,0 +1,34 @@
+# Store incoming quote fields
+if fieldname() != "idle":
+    put(fieldname(), fieldvalue())
+
+# Evaluate every complete quote
+if fieldname() == "symbol":
+
+    put("theo", theo(get("symbol")))
+
+    # Calculate edge per contract
+    put("buy_unit_edge", get("theo") - get("ask_price"))
+    put("sell_unit_edge", get("bid_price") - get("theo"))
+
+    # Calculate total gross edge
+    put("buy_edge", get("buy_unit_edge") * get("ask_qty"))
+    put("sell_edge", get("sell_unit_edge") * get("bid_qty"))
+
+    # Identify the best available opportunity
+    put("best_edge", max(get("buy_edge"), get("sell_edge")))
+
+    # Calculate potential net PnL assuming a full fill
+    put("potential_pnl", get("best_edge") - 25)
+
+    log(
+        "seq:", get("seq"),
+        "| clock:", clock(),
+        "| symbol:", get("symbol"),
+        "| buy_edge:", get("buy_edge"),
+        "| sell_edge:", get("sell_edge"),
+        "| best_edge:", get("best_edge"),
+        "| potential_pnl:", get("potential_pnl")
+    )
+
+idle
